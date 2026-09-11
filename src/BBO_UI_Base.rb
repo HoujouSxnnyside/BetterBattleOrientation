@@ -1,119 +1,112 @@
 #==============================================================================
 # ■ BetterBattleOrientation — UI Base
 #------------------------------------------------------------------------------
-#  Reimagines the default battle status window for lateral presentation.
+#  Lateral battle status window and actor command placement for VX Ace.
 #  Install below BBO Core.
 #
 #  Requires: BBO Core
 #==============================================================================
-#  This module replaces the default horizontal party status display with a
-#  vertical actor list positioned on the left side of the screen. It serves
-#  as the UI foundation that all layout modules build upon.
-#
-#  The default Window_BattleStatus is aliased safely — the original drawing
-#  logic is preserved and can be restored by removing this script.
+#  This module replaces the horizontal status window with a streamlined
+#  vertical actor list positioned on the left side of the screen, and
+#  repositions Window_ActorCommand to avoid UI overlap.
 #==============================================================================
 
 unless BBO.module_installed?(:core)
-  msgbox("BBO UI Base requires BBO Core. Install BBO Core above this script.")
+  msgbox('BBO UI Base requires BBO Core. Install BBO Core above this script.')
   exit
 end
 
 module BBO
   module UI
-
     #==========================================================================
     # * ===== STATUS WINDOW SETTINGS ==========================================
-    #--------------------------------------------------------------------------
-    #  Controls the appearance and position of the battle status window.
-    #--------------------------------------------------------------------------
-    #    WINDOW_X        # Horizontal position of the status window
-    #    WINDOW_Y        # Vertical position of the status window
-    #    WINDOW_WIDTH    # Width of the status window in pixels
-    #    WINDOW_HEIGHT   # Height of the status window in pixels
-    #    VISIBLE         # Whether the status window is visible at all
-    #    OPACITY         # Window background opacity (0 = transparent)
     #==========================================================================
-    WINDOW_X      = 0
-    WINDOW_Y      = 200
-    WINDOW_WIDTH  = 180
-    WINDOW_HEIGHT = 216
-    VISIBLE       = true
-    OPACITY       = 200
+    WINDOW_X        = 0
+    WINDOW_Y        = 180
+    WINDOW_WIDTH    = 170
+    WINDOW_HEIGHT   = 236
+    WINDOW_OPACITY  = 200
 
     #==========================================================================
-    # * ===== ACTOR ENTRY SETTINGS =============================================
+    # * ===== ACTOR COMMAND WINDOW SETTINGS ===================================
     #--------------------------------------------------------------------------
-    #  Controls how each actor's info is drawn inside the status window.
-    #--------------------------------------------------------------------------
-    #    ENTRY_HEIGHT    # Height of each actor entry row
-    #    SHOW_HP_BAR     # Draw HP bar for each actor
-    #    SHOW_MP_BAR     # Draw MP bar for each actor
-    #    SHOW_TP_BAR     # Draw TP bar for each actor
-    #    NAME_FONT_SIZE  # Font size for actor names
+    #  Positions the action command window ("Attack", "Skill", "Guard", "Item")
+    #  alongside the status window to prevent overlapping.
     #==========================================================================
-    ENTRY_HEIGHT   = 48
-    SHOW_HP_BAR    = true
-    SHOW_MP_BAR    = true
-    SHOW_TP_BAR    = false
-    NAME_FONT_SIZE = 18
+    COMMAND_X       = 172
+    COMMAND_Y       = 240
 
+    #==========================================================================
+    # * ===== ENTRY DRAWING SETTINGS ==========================================
+    #==========================================================================
+    ENTRY_HEIGHT    = 52
+    SHOW_HP_BAR     = true
+    SHOW_MP_BAR     = true
+    SHOW_TP_BAR     = false
+    SHOW_ICONS      = true
+    NAME_FONT_SIZE  = 16
   end # module UI
 end # module BBO
 
 #==============================================================================
-# ■ Window_BattleStatus — BBO UI Base Override
-#------------------------------------------------------------------------------
-#  Redefines the battle status window layout for lateral presentation.
+# ■ Window_BattleStatus — Safe Reopening (No Superclass Mismatch)
 #==============================================================================
-class Window_BattleStatus < Window_BattleActor
-  BBO.safe_alias(self, :bbo_ui_initialize, :initialize)
-  BBO.safe_alias(self, :bbo_ui_refresh,    :refresh)
+class Window_BattleStatus < Window_Selectable
+  BBO.safe_alias(self, :bbo_ui_init, :initialize)
 
   #--------------------------------------------------------------------------
-  # * Object Initialization (BBO UI Base)
+  # * Object Initialization
   #--------------------------------------------------------------------------
   def initialize
-    bbo_ui_initialize
+    bbo_ui_init
     self.x       = BBO::UI::WINDOW_X
     self.y       = BBO::UI::WINDOW_Y
     self.width   = BBO::UI::WINDOW_WIDTH
     self.height  = BBO::UI::WINDOW_HEIGHT
-    self.opacity = BBO::UI::OPACITY
-    self.visible = BBO::UI::VISIBLE
+    self.opacity = BBO::UI::WINDOW_OPACITY
     create_contents
     refresh
   end
 
   #--------------------------------------------------------------------------
-  # * Get Number of Visible Lines
+  # * Number of Visible Rows & Columns
   #--------------------------------------------------------------------------
-  def visible_line_number
-    return 4
+  def col_max
+    1
   end
 
-  #--------------------------------------------------------------------------
-  # * Get Item Height
-  #--------------------------------------------------------------------------
+  def visible_line_number
+    4
+  end
+
   def item_height
     BBO::UI::ENTRY_HEIGHT
   end
 
+  def item_max
+    $game_party.battle_members.size
+  end
+
   #--------------------------------------------------------------------------
-  # * Draw Item
-  #--------------------------------------------------------------------------
-  #  Draws one actor entry: name, HP bar, and (optionally) MP / TP bars.
-  #    index : Index of the party member (0-based)
+  # * Draw Single Actor Item
   #--------------------------------------------------------------------------
   def draw_item(index)
     actor = $game_party.battle_members[index]
     return unless actor
-    rect = item_rect(index)
-    rect.x += 2
-    rect.width -= 4
+
+    rect = item_rect_for_text(index)
     contents.font.size = BBO::UI::NAME_FONT_SIZE
-    draw_text(rect.x, rect.y, rect.width, 20, actor.name)
-    bar_y = rect.y + 20
+
+    # Name + State Icons
+    icon_w = BBO::UI::SHOW_ICONS ? 48 : 0
+    name_w = rect.width - icon_w - 4
+    draw_actor_name(actor, rect.x, rect.y, name_w)
+    if BBO::UI::SHOW_ICONS
+      draw_actor_icons(actor, rect.x + name_w, rect.y, icon_w)
+    end
+
+    # Gauges
+    bar_y = rect.y + 18
     bar_w = rect.width
     if BBO::UI::SHOW_HP_BAR
       draw_actor_hp(actor, rect.x, bar_y, bar_w)
@@ -129,11 +122,27 @@ class Window_BattleStatus < Window_BattleActor
   end
 
   #--------------------------------------------------------------------------
-  # * Refresh (BBO UI Base)
+  # * Refresh
   #--------------------------------------------------------------------------
   def refresh
     contents.clear
     draw_all_items
+  end
+end
+
+#==============================================================================
+# ■ Window_ActorCommand — Reposition alongside Lateral Status Window
+#==============================================================================
+class Window_ActorCommand < Window_Command
+  BBO.safe_alias(self, :bbo_ui_cmd_setup, :setup)
+
+  #--------------------------------------------------------------------------
+  # * Setup Position when Actor is selected
+  #--------------------------------------------------------------------------
+  def setup(actor)
+    bbo_ui_cmd_setup(actor)
+    self.x = BBO::UI::COMMAND_X
+    self.y = BBO::UI::COMMAND_Y
   end
 end
 

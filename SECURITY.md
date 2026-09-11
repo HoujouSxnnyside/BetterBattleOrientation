@@ -1,30 +1,52 @@
-# Security Policy
-
-## Supported Versions
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 1.0.x   | :white_check_mark: |
+# Security
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability within BetterBattleOrientation,
-please report it responsibly.
+If you find a security vulnerability in **BetterBattleOrientation**, report it privately before disclosing it publicly.
 
-**Do not open a public issue.**
+**Preferred channel:**
+Email — `legal.sxnnyside@sxnnysideproject.com`
 
-Instead, send an email to:
+**Alternative:**
+[GitHub Private Security Advisory](https://github.com/devil-doll-entertainment/betterbattleorientation/security/advisories/new)
 
-**security.sxnnyside@sxnnysideproject.com**
+---
 
-Please include:
+## What to Include
 
-- A description of the vulnerability
-- Steps to reproduce the issue
-- Any potential impact
-- Suggested fix (if applicable)
+- Description of the vulnerability
+- Steps to reproduce
+- Potential impact
+- Your suggested fix, if you have one
 
-We will acknowledge receipt within 48 hours and aim to provide a resolution
-within 7 business days.
+The more context you provide, the faster it gets resolved.
 
-Thank you for helping keep BetterBattleOrientation safe.
+---
+
+## Response Time
+
+Expect an initial response within **2–5 calendar days**.
+
+This is a solo-maintained project. That window reflects reality, not indifference.
+
+---
+
+## Process
+
+1. You report privately.
+2. The vulnerability is confirmed or dismissed with an explanation.
+3. If confirmed, a fix is developed and shipped.
+4. You're credited in the changelog unless you prefer otherwise.
+
+Public disclosure is expected after a fix is available. If a fix isn't possible, that will be communicated directly.
+
+---
+
+## Scope
+
+This policy covers the **BetterBattleOrientation** repository only.
+For ecosystem-wide security concerns, use the email above.
+
+---
+
+*BetterBattleOrientation is A Devil Doll Entertainment Release. Part of the [Sxnnyside Project](https://sxnnysideproject.com).*

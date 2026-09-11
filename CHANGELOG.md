@@ -1,31 +1,50 @@
 # Changelog
 
-All notable changes to BetterBattleOrientation will be documented in this file.
+All notable changes to **BetterBattleOrientation** are documented here.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.0.0] - 2026-02-13
+---
+
+## [Unreleased]
+
+---
+
+## [1.1.0] — 2026-09-11
 
 ### Added
 
-- **BBO Core** — Central module system with version tracking, module registry,
-  toggle system, safe aliasing helpers, and compatibility checks.
-- **BBO UI Base** — Reimagined `Window_BattleStatus` for lateral battle
-  presentation with vertical actor list and configurable layout.
-- **BBO Layout: Sides** — Places actor battler sprites on the left side of the
-  battle screen with configurable base position and spacing.
-- **BBO Layout: Cinematic** — Extends Sides layout with idle breathing
-  animation, subtle offset movement, and optional camera offset.
-- **BBO Motion: Lite** — Smooth linear interpolation (lerp) movement for
-  battler sprites with configurable speed.
-- **BBO Motion: Advanced** — Step-forward attack animation, smooth return,
-  minor scale change on impact, and configurable easing.
-- **BBO Effects: Basic** — Actor highlight on selection with opacity dimming
-  for non-active battlers.
-- **BBO Effects: Premium** — Selection glow effect, minor zoom on target, and
-  damage emphasis animation.
-- Full build file combining all modules in correct load order.
-- Documentation: installation guide, module overview, and compatibility notes.
-- Repository files: README, LICENSE (MIT), CONTRIBUTING, CODE_OF_CONDUCT,
-  SECURITY, and CHANGELOG.
+- Native actor battler sprite pipeline in `Spriteset_Battle` using map character sprites (`Graphics/Characters/`).
+- Idle stepping walking animation cycles for hero battler sprites.
+- Support for dedicated battler graphics via database note tags (`<bbo_battler: filename>`).
+- Automated headless RGSS3 test suite validating coordinate stability and action lifecycles.
+- Task runner abstraction layer (`Justfile`) with automated quality gates and CI integration.
+
+### Fixed
+
+- Resolved fatal `TypeError: superclass mismatch` in `Window_BattleStatus` inheritance.
+- Eliminated cumulative offset bugs (`self.x += offset`) in motion and damage shake routines to prevent sprite coordinate drift.
+- Fixed UI overlap between `Window_ActorCommand` and the lateral status window.
+- Updated `BBO.safe_alias` to reliably alias private Ruby methods like `initialize`.
+- Centered enemy target zoom anchor origins.
+
+---
+
+## [1.0.0] — 2026-02-13
+
+### Added
+
+- Initial modular architecture with Core, UI, Layout, Motion, and Effects modules.
+- Stepped lateral battle layout for RPG Maker VX Ace.
+- Smooth linear interpolation (lerp) movement smoothing.
+- Step-forward attack action animation and impact scaling.
+- Active actor selection highlight and dimming.
+- Target selection glow tint and enemy focus zoom.
+- Consolidated single-file distribution script.
+
+---
+
+[Unreleased]: https://github.com/devil-doll-entertainment/betterbattleorientation/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/devil-doll-entertainment/betterbattleorientation/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/devil-doll-entertainment/betterbattleorientation/releases/tag/v1.0.0

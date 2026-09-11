@@ -1,0 +1,98 @@
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - 'build/**/*'
+    - 'test/**/*'
+    - 'vendor/**/*'
+    - 'bin/**/*'
+    - 'scratch/**/*'
+
+Style/FrozenStringLiteralComment:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+
+Style/OneClassPerFile:
+  Enabled: false
+
+Style/CommentedKeyword:
+  Enabled: false
+
+Style/SafeNavigation:
+  Enabled: false # RGSS3 (Ruby 1.9) compatibility
+
+Style/NumericPredicate:
+  Enabled: false # .positive? / .negative? are Ruby 2.3+
+
+Style/RedundantSelf:
+  Enabled: false # RGSS3 property setters require explicit self
+
+Style/IfUnlessModifier:
+  Enabled: false
+
+Style/GuardClause:
+  Enabled: false
+
+Style/SoleNestedConditional:
+  Enabled: false
+
+Style/AccessorGrouping:
+  Enabled: false
+
+Lint/MissingSuper:
+  Enabled: false
+
+Lint/AmbiguousOperatorPrecedence:
+  Enabled: false
+
+Naming/FileName:
+  Enabled: false
+
+Naming/ClassAndModuleCamelCase:
+  Enabled: false
+
+Style/MutableConstant:
+  Enabled: false
+
+Style/ComparableClamp:
+  Enabled: false # Comparable#clamp was introduced in Ruby 2.4
+
+Naming/MethodParameterName:
+  AllowedNames:
+    - a
+    - b
+    - t
+    - x
+    - y
+    - w
+    - h
+    - r
+    - g
+
+Metrics/MethodLength:
+  Max: 60
+
+Metrics/ClassLength:
+  Max: 250
+
+Metrics/AbcSize:
+  Enabled: false
+
+Metrics/CyclomaticComplexity:
+  Max: 15
+
+Metrics/PerceivedComplexity:
+  Max: 15
+
+Layout/LineLength:
+  Max: 140
+
+Style/GlobalVars:
+  AllowedVariables:
+    - '$game_party'
+    - '$game_troop'
+    - '$game_actors'
+    - '$game_system'

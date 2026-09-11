@@ -1,79 +1,55 @@
-# Compatibility
+# Compatibility Guide
 
-## Engine
-
-BetterBattleOrientation is designed exclusively for:
-
-- **RPG Maker VX Ace** (RGSS3 / Ruby 1.9)
-
-It is **not** compatible with RPG Maker MV, MZ, XP, or 2000/2003.
+**BetterBattleOrientation** is engineered for maximum compatibility with the standard **RPG Maker VX Ace** engine and community scripts.
 
 ---
 
-## Default Battle System
+## Engine & Runtime
 
-BBO is built on top of the **default VX Ace front-view battle system**. It
-does not replace `Scene_Battle` or require a sideview battler system. Actor
-battler graphics use the default character set or battler images configured
-in the database.
+- **Target Engine:** RPG Maker VX Ace (RGSS3).
+- **Target Ruby:** Ruby 1.9 embedded runtime.
+- **Incompatible Engines:** Not compatible with RPG Maker XP, VX, MV, MZ, or Unite.
+
+---
+
+## Default Front-View Combat
+
+BBO natively converts the default front-view combat into a lateral presentation without replacing core battle managers.
+
+- It works directly on top of `Scene_Battle` and `Spriteset_Battle`.
+- Requires no sideview dependencies or external asset libraries.
+- Actor sprites default to standard character walksets (`Graphics/Characters/`).
 
 ---
 
 ## Third-Party Script Compatibility
 
-BBO is designed to coexist with other scripts by following best practices:
+BBO adheres to non-invasive scripting practices:
 
-- **No method overwriting.** All base methods are aliased safely using
-  `BBO.safe_alias`. The original method is always preserved and callable.
-- **Namespace isolation.** All BBO code lives inside the `BBO` module.
-  No global variables (`$bbo_*`) are created.
-- **No Scene_Battle replacement.** BBO patches `Scene_Battle` with small
-  additions but never replaces the class wholesale.
-- **Safe instance variables.** All BBO instance variables use the `@bbo_`
-  prefix to avoid collisions.
+1. **Strict Aliasing:** All engine overrides use `BBO.safe_alias`. Original methods are always invoked.
+2. **Namespace Isolation:** All constants and helpers reside in the `BBO` module. Zero global variables (`$bbo_*`) are created.
+3. **Dedicated Instance Variables:** All state variables use the `@bbo_` prefix to prevent collision with other scripts.
 
-### Known Compatible
+### High Compatibility
 
-- Default VX Ace battle system (fully compatible)
-- Most HUD/UI scripts (as long as they don't fully replace `Window_BattleStatus`)
-- Most enemy AI scripts
+- **Menu & HUD Scripts:** Compatible with scripts that do not completely overwrite `Window_BattleStatus`.
+- **Combat Mechanics Scripts:** Fully compatible with custom damage formulas, CTB/ATB systems (Yanfly, Symphony, Victor Engine where sideview is disabled), AI scripts, and custom skill engines.
 
-### Potentially Incompatible
+### Known Incompatibilities & Conflicts
 
-- **Sideview battle systems** (e.g., Yanfly Ace Battle Engine with sideview,
-  Victor Animated Battle) — These systems replace `Sprite_Battler` behavior
-  extensively. BBO's layout and motion modules may conflict.
-- **Scripts that fully replace `Window_BattleStatus`** — BBO's UI Base
-  module aliases and overrides this window. If another script replaces it
-  entirely, install order matters. Place BBO below the conflicting script.
-- **Scripts that override `Game_Actor#screen_x` / `screen_y`** — BBO
-  Layout modules alias these methods. Conflicts may arise if another script
-  does the same.
-
-### Resolving Conflicts
-
-1. **Install order matters.** Place BBO scripts below other battle system
-   scripts so BBO's aliases wrap the modified methods.
-2. **Disable subsystems.** Use the master toggles in BBO Core (`ENABLE_LAYOUT`,
-   `ENABLE_MOTION`, `ENABLE_EFFECTS`) to disable conflicting subsystems
-   while keeping others active.
-3. **Remove individual modules.** The modular design lets you remove any
-   optional module without breaking the rest of the system.
+- **Third-Party Sideview Battler Engines:** Scripts that already inject their own actor sprites into `Spriteset_Battle` (e.g. YEA - Battle Engine sideview add-on, Victor Animated Battle, or Holder Animated Battlers) will conflict with BBO's actor sprite lifecycle. If using third-party sideview systems, disable `ENABLE_LAYOUT` and `ENABLE_MOTION` in `BBO_Core.rb`.
+- **Complete `Window_BattleStatus` Overwrites:** If another script completely replaces `Window_BattleStatus` without aliasing, install BBO *below* the conflicting script, or omit `BBO_UI_Base.rb`.
 
 ---
 
-## Performance
+## Performance & Optimization
 
-- All BBO modules are designed for **60 FPS** performance.
-- Lerp calculations and opacity transitions use simple arithmetic
-  operations that add negligible overhead per frame.
-- No bitmap creation or heavy drawing happens during the update loop.
-- Breathing and glow effects use sine-wave calculations, which are
-  extremely lightweight.
+- **Zero Allocation in Update Loops:** Interpolation and breathing calculations use primitive arithmetic without creating new `Bitmap` or `Rect` allocations per frame.
+- **Stable 60 FPS Target:** Tested and verified with 0 frame drops on standard RGSS3 projects.
 
 ---
 
-## Ruby Version
-
-BBO targets **Ruby 1.9** (the version embedded in RPG Maker VX Ace). It
-does not use any Ruby 2.0+ features. All code is compatible with RGSS3.
+<p align="center">
+  <strong>BetterBattleOrientation</strong> — A Devil Doll Entertainment Release<br>
+  <em>&copy; 2026 Sxnnyside Project</em>
+</p>

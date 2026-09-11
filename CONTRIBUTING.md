@@ -1,55 +1,100 @@
 # Contributing to BetterBattleOrientation
 
-Thank you for your interest in contributing to BetterBattleOrientation!
+Contributions are welcome — bugs, fixes, features, or documentation.
+This document covers how to work with the project as a contributor.
 
-## How to Contribute
+---
 
-### Reporting Bugs
+## Before You Start
 
-1. Check existing issues to avoid duplicates.
-2. Open a new issue with a clear title and description.
-3. Include steps to reproduce the bug.
-4. Mention which modules you have installed and in what order.
+- Search [existing issues](https://github.com/devil-doll-entertainment/betterbattleorientation/issues) before opening a new one.
+- For significant changes, open an issue first to discuss the direction before writing code.
+- Read the [Code of Conduct](CODE_OF_CONDUCT.md). It applies to all interactions in this project.
 
-### Suggesting Features
+---
 
-1. Open an issue with the tag `[Feature Request]`.
-2. Describe the feature and how it fits the modular architecture.
-3. Explain whether it should be a new module or an enhancement.
+## Reporting a Bug
 
-### Submitting Code
+Open a [GitHub Issue](https://github.com/devil-doll-entertainment/betterbattleorientation/issues/new/choose) using the bug report template.
 
-1. Fork the repository.
-2. Create a new branch from `main` for your changes.
-3. Follow the existing code style and VX Ace documentation conventions.
-4. Make sure your code:
-   - Uses safe aliasing (never overwrite base methods directly).
-   - Stays within the `BBO` namespace.
-   - Includes a full VX Ace-style header block.
-   - Works independently if it is a new module.
-5. Test your changes in RPG Maker VX Ace.
-6. Submit a pull request with a clear description.
+Include:
+- What you expected to happen
+- What actually happened
+- Steps to reproduce
+- Environment details (OS, runtime version, relevant config)
 
-## Code Style
+---
 
-- Follow the VX Ace script documentation format (see existing scripts).
-- Do **not** use Ruby YARD or RDoc style documentation.
-- Keep configuration sections clearly marked and beginner-friendly.
-- Use two-space indentation.
-- Keep lines under 80 characters where practical.
+## Proposing a Feature
 
-## Module Guidelines
+Open a [GitHub Issue](https://github.com/devil-doll-entertainment/betterbattleorientation/issues/new/choose) using the feature request template, or submit a PR directly if the change is small and self-contained.
 
-- Every new module must work without other optional modules installed.
-- Every new module must check for `BBO::Core` before executing.
-- Register all new modules using `BBO.register_module`.
-- Alias base methods safely using unique prefixed method names.
+For larger features, an issue discussion first avoids wasted effort on both sides.
 
-## Code of Conduct
+---
 
-By participating in this project, you agree to abide by the
-[Code of Conduct](CODE_OF_CONDUCT.md).
+## Workflow
 
-## Questions?
+1. Fork the repository and create a branch from `main`.
+2. Name your branch descriptively — `fix/crash-on-empty-input`, `feat/offline-mode`.
+3. Make your changes.
+4. Run `just check` to verify code style, tests, and build artifacts.
+5. Open a pull request against `main` with a clear description of what changed and why.
 
-Reach out at **support.sxnnyside@sxnnysideproject.com**.
+---
+
+## Pull Request Checklist
+
+Before submitting:
+
+- [ ] The project builds without errors (`just check`)
+- [ ] Changes are described in [CHANGELOG.md](CHANGELOG.md) under `[Unreleased]`
+- [ ] The PR description explains what changed and why
+- [ ] New behavior is covered by tests where applicable
+
+---
+
+## Commit Style
+
+This project uses [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Every commit message must follow the format:
+
+```
+<type>: <description>
+
+[optional body]
+[optional footer]
+```
+
+Accepted types:
+
+| Type       | Use for                                          |
+|------------|--------------------------------------------------|
+| `feat`     | New functionality                                |
+| `fix`      | Bug fixes                                        |
+| `docs`     | Documentation only                               |
+| `style`    | Formatting, whitespace — no logic changes        |
+| `refactor` | Code restructure without behavior change         |
+| `test`     | Adding or updating tests                         |
+| `chore`    | Build process, tooling, dependencies             |
+| `perf`     | Performance improvements                         |
+
+Examples:
+
+```
+feat: add offline fallback for config reads
+fix: prevent crash when scripts directory is missing
+docs: update installation steps for cross-compilation
+chore: bump dependencies to latest stable
+```
+
+Commits that don't follow this format will be flagged during review.
+
+---
+
+## Questions
+
+If something in the codebase is unclear, open an issue with the `question` label before assuming it's a bug.
+
+---
+
+*BetterBattleOrientation is A Devil Doll Entertainment Release. Part of the [Sxnnyside Project](https://sxnnysideproject.com).*

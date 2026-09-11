@@ -1,190 +1,131 @@
 # BetterBattleOrientation
 
-![Version](https://img.shields.io/badge/version-1.0.0-blue)
-![Engine](https://img.shields.io/badge/engine-RPG%20Maker%20VX%20Ace-green)
-![License](https://img.shields.io/badge/license-MIT-brightgreen)
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![License](https://img.shields.io/badge/License-MIT-green)
+[![CI](https://github.com/devil-doll-entertainment/betterbattleorientation/workflows/CI/badge.svg)](https://github.com/devil-doll-entertainment/betterbattleorientation/actions)
 
-**A modular battle system enhancement for RPG Maker VX Ace.**
+<p align="center">
+  <strong>Zero Dependencies ✦ Native Character Sprites ✦ Lateral Battle Presentation</strong><br>
+  <em>A modular lateral battle system enhancement for RPG Maker VX Ace.</em>
+</p>
 
-Product by **Devil Doll Entertainment**
+<p align="center">
+  <a href="#about">About</a> ✦
+  <a href="#features">Features</a> ✦
+  <a href="#installation">Installation</a> ✦
+  <a href="#usage">Usage</a> ✦
+  <a href="#architecture">Architecture</a> ✦
+  <a href="#contributing">Contributing</a>
+</p>
 
 ---
 
-## What Is This?
+## About
 
-BetterBattleOrientation (BBO) reimagines the default front-view battle system
-into a modern lateral presentation. Actors are positioned on the left side of
-the screen facing enemies on the right, with smooth animations, visual effects,
-and a redesigned status window — all fully modular.
+**BetterBattleOrientation** transforms the default front-view battle system of RPG Maker VX Ace into a modern lateral presentation.
 
-Install only the pieces you need. No single monolithic script, no visual lock-in.
+Default front-view combat in RPG Maker VX Ace leaves party members invisible on screen, while traditional sideview battle engines introduce heavy script bloat, mandatory custom spritesheet requirements, and brittle compatibility headaches. BetterBattleOrientation bridges this gap by rendering heroes directly using their standard map walking sprites without requiring third-party plugins or dedicated art packs.
 
----
+It dynamically manages actor battlers in `Spriteset_Battle`, aligns characters in a stepped lateral formation, and applies subtle idle breathing and action movements with a dedicated non-overlapping UI.
+
+### Philosophy
+
+> _"Modular presentation, zero external art lock-in, and authentic RGSS3 integration."_
+
+This is a Devil Doll Entertainment release, part of the Sxnnyside Project ecosystem.
 
 ## Features
 
-- **Lateral battle layout** — Actors placed on the left, enemies on the right.
-- **Modular architecture** — Core + optional layout, motion, and effects modules.
-- **Breathing idle animation** — Subtle bob effect for a more alive presentation.
-- **Step-forward attack** — Actors step toward enemies when attacking.
-- **Selection highlight** — Active actor is highlighted; others dim.
-- **Glow & zoom effects** — Pulsing glow on selection, zoom on target.
-- **Damage emphasis** — Flash and shake on hit.
-- **Fully configurable** — Every value is editable in clearly documented sections.
-- **Safe aliasing** — Never overwrites base methods; always aliases safely.
-- **No dependencies** — Works with the default VX Ace battle system, no third-party scripts required.
-
----
-
-## Modules
-
-| Module                | Type    | Description                                |
-|-----------------------|---------|--------------------------------------------|
-| **BBO Core**          | Required | Namespace, registry, toggles, helpers      |
-| BBO UI Base           | Optional | Vertical battle status window              |
-| BBO Layout: Sides     | Optional | Actors positioned on the left side         |
-| BBO Layout: Cinematic | Optional | Breathing + depth + camera offset          |
-| BBO Motion: Lite      | Optional | Smooth lerp movement                       |
-| BBO Motion: Advanced  | Optional | Step-forward attack, scale pulse           |
-| BBO Effects: Basic    | Optional | Selection highlight, opacity dimming       |
-| BBO Effects: Premium  | Optional | Glow, zoom, damage emphasis                |
-
-See [docs/module_overview.md](docs/module_overview.md) for detailed descriptions.
-
----
+- **Native Actor Battlers**: Renders party members directly from standard map sprites (`Graphics/Characters/`) with idle walking cycles.
+- **Dedicated Battler Support**: Optional `<bbo_battler: filename>` note-tags for custom static battler art in `Graphics/Battlers/`.
+- **Stepped Lateral Layout**: Places heroes on the left in a staggered diagonal formation facing enemies on the right.
+- **Dedicated Lateral UI**: Vertical battle status window with relocated non-overlapping command windows.
+- **Idle Breathing & Depth**: Subtle vertical breathing bob and depth offsets for dynamic visual composition.
+- **Step-Forward Action**: Actors step forward during skill execution with impact scale pulse and smooth return.
+- **Visual Feedback**: Selection highlight with dimming, pulsing glow tint, enemy target zoom, and safe damage shake.
+- **Modular RGSS3 Architecture**: Fully decoupled modules with zero third-party dependencies and safe aliasing.
 
 ## Installation
 
-### Quick (Full Build)
+### Prerequisites
 
-1. Open the Script Editor in RPG Maker VX Ace (F11).
-2. Insert a new slot above `▼ Main`.
-3. Paste the contents of `build/BetterBattleOrientation_FULL.rb`.
-4. Done.
+- **RPG Maker VX Ace** (RGSS3 / Ruby 1.9 runtime)
 
-### Modular (Pick & Choose)
+### For RPG Maker VX Ace Projects
 
-Install individual scripts from `src/` in this order:
+1. Open your project in **RPG Maker VX Ace**.
+2. Press **F11** to open the Script Editor.
+3. Add a new script slot under `▼ Materials` and above `▼ Main`.
+4. Copy and paste the contents of `build/BetterBattleOrientation_FULL.rb`.
+5. Apply and save your project.
 
-```
-1. BBO_Core.rb           ← REQUIRED
-2. BBO_UI_Base.rb
-3. BBO_Layout_Sides.rb
-4. BBO_Layout_Cinematic.rb
-5. BBO_Motion_Lite.rb
-6. BBO_Motion_Advanced.rb
-7. BBO_Effects_Basic.rb
-8. BBO_Effects_Premium.rb
-```
+For modular installation (picking only specific features), see [docs/installation.md](docs/installation.md).
 
-Only BBO Core is required. All other modules are optional and independent.
+### From Source (Development)
 
-See [docs/installation.md](docs/installation.md) for full instructions.
+```bash
+git clone https://github.com/devil-doll-entertainment/betterbattleorientation.git
+cd betterbattleorientation
 
----
-
-## Script Order
-
-When installing modular scripts, place them in the Script Editor in this order:
-
-```
-▼ Materials
-  ├── BBO Core            ← Always first
-  ├── BBO UI Base
-  ├── BBO Layout Sides
-  ├── BBO Layout Cinematic
-  ├── BBO Motion Lite
-  ├── BBO Motion Advanced
-  ├── BBO Effects Basic
-  └── BBO Effects Premium
-▼ Main
+just install
+just check
 ```
 
----
+## Usage
 
-## Compatibility
+### Default Behavior
 
-- **Engine:** RPG Maker VX Ace (RGSS3 / Ruby 1.9) only.
-- **Battle system:** Default front-view. No sideview dependency.
-- **Third-party scripts:** Compatible with most scripts. Uses safe aliasing
-  and namespace isolation. See [docs/compatibility.md](docs/compatibility.md).
+Once installed, BetterBattleOrientation operates automatically during all standard battles without extra configuration. Actors will appear on the left in formation using their database map character sprite.
 
----
+### Optional Configuration
 
-## Configuration
-
-Every module has a clearly marked configuration section at the top of the
-script. Edit the constant values to customize behavior. For example:
+Every module features a clearly marked configuration block at the top of the script. For example, to adjust formation coordinates:
 
 ```ruby
 module BBO
   module Layout
-    ACTOR_BASE_X  = 100    # Change horizontal position
-    ACTOR_BASE_Y  = 160    # Change vertical position
-    ACTOR_SPACING = 56     # Change gap between actors
-    MIRROR_ACTORS = true   # Flip sprites to face right
+    ACTOR_BASE_X    = 110  # Horizontal position of lead actor
+    ACTOR_BASE_Y    = 150  # Vertical position of lead actor
+    ACTOR_STEP_X    = 16   # Diagonal horizontal step per actor
+    ACTOR_SPACING_Y = 54   # Vertical spacing between actors
   end
 end
 ```
 
-All settings are documented with comments directly in the script.
+To assign a custom static battler image to an actor instead of their map sprite, add this tag to the actor's **Note** box in the database:
 
----
-
-## Repository Structure
-
-```
-BetterBattleOrientation/
-├── README.md
-├── LICENSE
-├── CHANGELOG.md
-├── CONTRIBUTING.md
-├── SECURITY.md
-├── CODE_OF_CONDUCT.md
-├── .gitignore
-├── docs/
-│   ├── installation.md
-│   ├── module_overview.md
-│   └── compatibility.md
-├── src/
-│   ├── BBO_Core.rb
-│   ├── BBO_UI_Base.rb
-│   ├── layouts/
-│   │   ├── BBO_Layout_Sides.rb
-│   │   └── BBO_Layout_Cinematic.rb
-│   ├── motion/
-│   │   ├── BBO_Motion_Lite.rb
-│   │   └── BBO_Motion_Advanced.rb
-│   └── effects/
-│       ├── BBO_Effects_Basic.rb
-│       └── BBO_Effects_Premium.rb
-└── build/
-    └── BetterBattleOrientation_FULL.rb
+```text
+<bbo_battler: WarriorBattler>
 ```
 
----
+For complete instructions on configuring troops, positioning enemies, and setting up battlebacks, see [docs/database_setup.md](docs/database_setup.md).
 
-## Credits
+## Architecture
 
-- **Developed by:** Devil Doll Entertainment
-- **Repository:** [github.com/HoujouSxnnyside/betterbattleorientation](https://github.com/HoujouSxnnyside/betterbattleorientation)
-- **Engine:** KADOKAWA / Enterbrain — RPG Maker VX Ace
+```
+betterbattleorientation/
+├── build/       # Consolidated distribution script (BetterBattleOrientation_FULL.rb)
+├── docs/        # Guides: installation, database setup, module overview, compatibility
+├── src/         # Modular source files (Core, UI, Layouts, Motion, Effects)
+├── test/        # Automated headless RGSS3 test suite
+└── Justfile     # Language-independent task runner surface
+```
 
----
+For a detailed breakdown of each module, see [docs/module_overview.md](docs/module_overview.md). For database configuration, see [docs/database_setup.md](docs/database_setup.md).
 
-## Support
+## Contributing
 
-For questions, bug reports, or feature requests:
+Contributions are accepted. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
-- **Email:** support.sxnnyside@sxnnysideproject.com
-- **Issues:** [GitHub Issues](https://github.com/HoujouSxnnyside/betterbattleorientation/issues)
-
-For security vulnerabilities, see [SECURITY.md](SECURITY.md).
-
----
+Before contributing, read the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
 
-Copyright (c) 2026 Devil Doll Entertainment.
+---
+
+<p align="center">
+  <strong>BetterBattleOrientation</strong> — A Devil Doll Entertainment Release<br>
+  <em>&copy; 2026 Sxnnyside Project</em>
+</p>

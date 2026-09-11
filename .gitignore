@@ -21,3 +21,7 @@ desktop.ini
 *.tmp
 *.bak
 *.log
+.rubocop-cache/
+.bundle/
+vendor/bundle/
+build/*.zip

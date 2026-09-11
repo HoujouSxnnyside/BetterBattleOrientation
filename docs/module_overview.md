@@ -1,134 +1,97 @@
 # Module Overview
 
-BetterBattleOrientation is built as a modular system. Only the **Core** is
-required — everything else is optional and can be mixed and matched.
+**BetterBattleOrientation** is built as an independent, modular architecture. Only **BBO Core** is required; every other module is optional and can be freely enabled, disabled, or customized.
 
 ---
 
-## Core (Required)
+## Core Subsystem (Required)
 
-### BBO Core — `BBO_Core.rb`
+### `BBO_Core.rb`
 
 The foundation of the entire system. Provides:
 
-- The `BBO` namespace and version constant.
-- Module registration and detection (`BBO.register_module`, `BBO.module_installed?`).
-- Master toggle switches (`ENABLE_LAYOUT`, `ENABLE_MOTION`, `ENABLE_EFFECTS`).
-- Safe aliasing helper (`BBO.safe_alias`) to prevent double-alias errors.
-- Math helpers (`BBO.lerp`, `BBO.smooth_step`).
-
-**This script must always be installed first.**
-
----
-
-## UI
-
-### BBO UI Base — `BBO_UI_Base.rb`
-
-Replaces the default horizontal battle status window with a compact vertical
-list on the left side of the screen. Configurable position, size, opacity,
-and which bars to display (HP, MP, TP).
+- **Namespace & Registry:** Central `BBO` module tracking registered subsystems.
+- **Actor Sprites Engine:** Dynamically manages actor battlers inside `Spriteset_Battle` using map character sprites (`Cache.character`) or optional dedicated battlers.
+- **Idle Stepping Cycle:** Automatically animates actors with a 3-frame walking cycle in idle state.
+- **Dedicated Battler Tag:** Parses `<bbo_battler: filename>` from database actor notes.
+- **Safe Aliasing:** Enhanced `BBO.safe_alias` supporting private RGSS3 methods like `initialize`.
+- **Master Toggles:** `ENABLE_LAYOUT`, `ENABLE_MOTION`, `ENABLE_EFFECTS`.
 
 ---
 
-## Layout Modules
+## UI Subsystem (Optional)
 
-Layout modules control where actor battler sprites appear on screen.
+### `BBO_UI_Base.rb`
 
-### BBO Layout: Sides — `BBO_Layout_Sides.rb`
+Replaces the default horizontal bottom status window with an ergonomic vertical list on the left side of the screen.
 
-Places actors in a vertical column on the left side of the battle screen.
-Actors face right (mirrored). Configurable base position and spacing.
-
-**Key settings:**
-- `ACTOR_BASE_X` — Horizontal position
-- `ACTOR_BASE_Y` — Vertical start position
-- `ACTOR_SPACING` — Gap between actors
-- `MIRROR_ACTORS` — Flip sprites to face enemies
-
-### BBO Layout: Cinematic — `BBO_Layout_Cinematic.rb`
-
-Builds on top of the Sides layout by adding:
-
-- **Breathing animation** — Actors gently bob up and down in an idle cycle.
-- **Depth offset** — Each successive actor is shifted slightly for depth.
-- **Camera offset** — Optional viewport shift for cinematic framing.
-
-Requires Layout Sides to be installed above it for best results, but will
-not crash without it.
+- **Non-Overlapping Command Placement:** Relocates `Window_ActorCommand` alongside the status window (`COMMAND_X = 172, COMMAND_Y = 240`).
+- **Gauge Drawing:** Displays HP, MP, TP (optional), and state icons within a clean 170px width.
+- **Safe Hierarchy:** Fully decoupled inheritance preventing superclass conflicts in RGSS3.
 
 ---
 
-## Motion Modules
+## Layout Subsystem (Optional)
 
-Motion modules add movement animations to actor battler sprites.
+### `BBO_Layout_Sides.rb`
 
-### BBO Motion: Lite — `BBO_Motion_Lite.rb`
+Establishes a stepped lateral formation for hero battler sprites on the left side of the screen.
 
-Adds smooth interpolated movement so battler sprites glide to their target
-positions instead of snapping instantly. Uses linear interpolation (lerp).
+- `ACTOR_BASE_X`: Base horizontal coordinate for the front actor (default: `110`).
+- `ACTOR_BASE_Y`: Base vertical coordinate for the lead actor (default: `150`).
+- `ACTOR_STEP_X`: Horizontal stagger per party member (default: `16`).
+- `ACTOR_SPACING_Y`: Vertical distance between actors (default: `54`).
+- `MIRROR_ACTORS`: Optional horizontal flip toggle (default: `false`).
 
-**Key settings:**
-- `LERP_SPEED` — How fast sprites move (0.01 = slow, 1.0 = instant)
-- `SNAP_THRESHOLD` — Distance at which the sprite snaps to the target
+### `BBO_Layout_Cinematic.rb`
 
-### BBO Motion: Advanced — `BBO_Motion_Advanced.rb`
+Adds atmospheric visual depth to the lateral formation:
 
-Adds a step-forward animation when an actor attacks:
-
-1. Actor sprite steps forward toward the enemy side.
-2. Holds position briefly (configurable frames).
-3. Minor scale pulse on impact.
-4. Smooth return to home position.
-
-**Key settings:**
-- `STEP_DISTANCE` — How far the actor moves forward
-- `STEP_SPEED` / `RETURN_SPEED` — Easing speeds
-- `SCALE_AMOUNT` — Impact zoom scale
+- **Idle Breathing Bob:** Sine-wave vertical floating cycle applied without corrupting sprite anchor pins.
+- **Depth Offset:** Subtle horizontal camera parallax per party slot.
+- **Camera Offset:** Viewport shift for dramatic cinematic battle composition.
 
 ---
 
-## Effects Modules
+## Motion Subsystem (Optional)
 
-Effects modules add visual feedback to battler sprites.
+### `BBO_Motion_Lite.rb`
 
-### BBO Effects: Basic — `BBO_Effects_Basic.rb`
+Provides smooth linear interpolation (lerp) movement smoothing. Battlers glide into their formation slots without instant snapping.
 
-During command selection, the active actor is drawn at full opacity while
-all other party members are dimmed. Provides a clear visual cue.
+- `LERP_SPEED`: Interpolation rate (default: `0.15`).
+- `SNAP_THRESHOLD`: Distance threshold to snap to destination and eliminate micro-jitter (default: `0.5`).
 
-**Key settings:**
-- `ACTIVE_OPACITY` — Opacity of the selected actor
-- `INACTIVE_OPACITY` — Opacity of non-selected actors
-- `FADE_SPEED` — Transition speed
+### `BBO_Motion_Advanced.rb`
 
-### BBO Effects: Premium — `BBO_Effects_Premium.rb`
+Provides physical combat feedback during actions:
 
-Adds three visual effects:
-
-- **Selection glow** — A pulsing color tint on the active actor sprite.
-- **Target zoom** — A minor zoom on the targeted enemy.
-- **Damage emphasis** — A flash and shake when a battler takes damage.
-
-Each effect can be toggled on or off independently.
+- **Step-Forward Attack:** When an actor uses a skill or basic attack, they step forward toward the enemy side (`STEP_DISTANCE = 44`).
+- **Impact Scaling:** Brief scale pulse (`1.10x`) when striking targets.
+- **Smooth Return:** Automatically glides back to home position upon action completion with zero coordinate drift.
 
 ---
 
-## Module Dependencies
+## Effects Subsystem (Optional)
 
-```
-BBO Core (required)
-├── BBO UI Base
-├── Layout
-│   ├── BBO Layout: Sides
-│   └── BBO Layout: Cinematic (best with Sides)
-├── Motion
-│   ├── BBO Motion: Lite
-│   └── BBO Motion: Advanced
-└── Effects
-    ├── BBO Effects: Basic
-    └── BBO Effects: Premium
-```
+### `BBO_Effects_Basic.rb`
 
-All optional modules only depend on BBO Core. They do not depend on each
-other (though Cinematic works best when Sides is also installed).
+Highlights the active battler during command input:
+
+- **Selection Highlight:** The commanded actor stays at full opacity (`ACTIVE_OPACITY = 255`).
+- **Non-Active Dimming:** Other heroes softly dim (`INACTIVE_OPACITY = 130`) to focus attention on the active turn.
+
+### `BBO_Effects_Premium.rb`
+
+Advanced visual polish for targets and damage:
+
+- **Selection Glow:** Gentle pulsing color tint on the currently selected actor.
+- **Enemy Target Zoom:** Smooth zoom-in (`1.08x`) centered on the targeted enemy.
+- **Damage Emphasis:** Flash color tint and brief horizontal shake upon taking damage that safely resets without coordinate drift.
+
+---
+
+<p align="center">
+  <strong>BetterBattleOrientation</strong> — A Devil Doll Entertainment Release<br>
+  <em>&copy; 2026 Sxnnyside Project</em>
+</p>
